@@ -4,12 +4,20 @@ import os
 import sys
 
 
-_shiboken_dll_dir_handle = None
+_dll_dir_handles = []
 
 if sys.platform == "win32" and getattr(sys, "frozen", False):
-    shiboken_dir = os.path.join(sys._MEIPASS, "shiboken6")
-    if os.path.isdir(shiboken_dir):
-        # Keep the handle alive for the whole process; otherwise Windows may
+    dll_dirs = [
+        os.path.join(sys._MEIPASS, "PySide6"),
+        os.path.join(sys._MEIPASS, "shiboken6"),
+        sys._MEIPASS,
+    ]
+    existing_dirs = [path for path in dll_dirs if os.path.isdir(path)]
+    for path in existing_dirs:
+        # Keep each handle alive for the whole process; otherwise Windows may
         # remove the directory from the DLL search path when it is collected.
-        _shiboken_dll_dir_handle = os.add_dll_directory(shiboken_dir)
-        os.environ["PATH"] = shiboken_dir + os.pathsep + os.environ.get("PATH", "")
+        _dll_dir_handles.append(os.add_dll_directory(path))
+    if existing_dirs:
+        os.environ["PATH"] = os.pathsep.join(
+            existing_dirs + [os.environ.get("PATH", "")]
+        )

@@ -17,6 +17,18 @@ a = Analysis(
     noarchive=False,
     optimize=0,
 )
+# Qt6Core imports the Windows ICU ABI. The global build environment also
+# contains Poppler's ICU DLLs, which have the same filenames but incompatible
+# exports. Keep the system ICU DLL available instead of bundling the wrong
+# copies.
+_conflicting_icu_names = {"icuuc.dll", "icudt78.dll"}
+a.binaries = [
+    entry
+    for entry in a.binaries
+    if entry[0].replace("\\", "/").rsplit("/", 1)[-1].lower()
+    not in _conflicting_icu_names
+]
+
 pyz = PYZ(a.pure)
 
 exe = EXE(
