@@ -1,6 +1,6 @@
 # 高德 POI 数据采集工具 - 已验证的运行时直接依赖
 # 安装：venv\Scripts\python.exe -m pip install -r requirements.txt
-PySide6==6.11.1
+PySide6==6.11.2
 requests==2.34.2
 pandas==3.0.5
 PyYAML==6.0.3
